@@ -1,0 +1,11 @@
+# Methods and constructors that Randoop must not call: one regular expression per line,
+# matched against signatures such as cn.edu.gtiit.game2048.Board(int,long)
+# (constructors) or cn.edu.gtiit.game2048.Board.moveLeft() (methods).
+#
+# These constructors and factories create a Random without a seed: tests built on them
+# would place their random tiles differently on every run, so their assertions would be
+# flaky. Randoop builds its boards with Board(int,long) and the copy constructor instead.
+^cn\.edu\.gtiit\.game2048\.Board\(\)$
+^cn\.edu\.gtiit\.game2048\.Board\(int\)$
+^cn\.edu\.gtiit\.game2048\.Board\(int,java\.util\.Random\)$
+^cn\.edu\.gtiit\.game2048\.Board\.of\(.*\)$

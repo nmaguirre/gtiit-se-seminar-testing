@@ -2,11 +2,14 @@ package cn.edu.gtiit.game2048;
 
 import java.util.Objects;
 
+import randoop.CheckRep;
+
 /**
  * A single cell of the 2048 board.
  *
  * <p>A cell is either empty (value 0) or holds a tile whose value is a power of two
- * greater than or equal to 2 (2, 4, 8, 16, ...).
+ * greater than or equal to 2 (2, 4, 8, 16, ...). The largest possible value is
+ * {@link #MAX_VALUE}, the largest power of two that fits in an {@code int}.
  *
  * <p>Representation invariant: {@code value == 0}, or {@code value >= 2} and
  * {@code value} is a power of two.
@@ -21,6 +24,12 @@ public final class Cell {
     public static final Cell EMPTY = new Cell(0);
 
     /**
+     * The largest value a cell can hold: 2<sup>30</sup>, the largest power of two that fits
+     * in an {@code int}.
+     */
+    public static final int MAX_VALUE = 1 << 30;
+
+    /**
      * The value of the cell: 0 for an empty cell, otherwise a power of two &gt;= 2.
      */
     private final int value;
@@ -33,11 +42,9 @@ public final class Cell {
      *                                  but not a power of two greater than or equal to 2
      */
     public Cell(int value) {
-        if (value < 0) {
-            throw new IllegalArgumentException("Cell value cannot be negative: " + value);
-        }
-        if (value > 0 && value % 2 != 0) {
-            throw new IllegalArgumentException("Cell value must be a power of two >= 2: " + value);
+        // Negative values have more than one bit set, so the bit count rejects them too
+        if (value != 0 && (value == 1 || Integer.bitCount(value) != 1)) {
+            throw new IllegalArgumentException("Cell value must be 0 or a power of two >= 2: " + value);
         }
         this.value = value;
     }
@@ -81,12 +88,25 @@ public final class Cell {
      * @return a new cell with twice the value of this cell
      * @throws NullPointerException     if {@code other} is {@code null}
      * @throws IllegalArgumentException if the cells cannot merge (see {@link #canMergeWith(Cell)}),
-     *                                  or if the merged value does not fit in an {@code int}
+     *                                  or if the merged value would be greater than
+     *                                  {@link #MAX_VALUE}
      */
     public Cell mergeWith(Cell other) {
         if(other == null) throw new NullPointerException();
         if(!this.canMergeWith(other)) throw new IllegalArgumentException();
         return new Cell(this.value * 2);
+    }
+
+    /**
+     * Checks the representation invariant of this cell (see the class documentation).
+     * Randoop calls this method on every cell it creates, because of {@link CheckRep}.
+     *
+     * @return {@code true} if and only if the representation invariant holds
+     */
+    @CheckRep
+    public boolean repOK() {
+        // TODO (Lab 2): check the representation invariant stated in the class documentation.
+        return true;
     }
 
     /**

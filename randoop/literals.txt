@@ -1,0 +1,22 @@
+# Extra values for Randoop to use as arguments. Randoop always tries a few values of its
+# own (for ints: -1, 0, 1, 10, 100, and some characters such as '#' = 35); the literals
+# below are added to them, for the methods and constructors of the class named after
+# CLASSNAME. Format: one TYPE:VALUE per line between LITERALS and END CLASSLITERALS.
+# Lines that start with # are comments.
+START CLASSLITERALS
+CLASSNAME
+cn.edu.gtiit.game2048.Board
+LITERALS
+# board sizes, positions and seeds
+int:2
+int:3
+int:4
+END CLASSLITERALS
+
+# To give Cell's constructor and methods values of their own, add a block such as:
+# START CLASSLITERALS
+# CLASSNAME
+# cn.edu.gtiit.game2048.Cell
+# LITERALS
+# int:8
+# END CLASSLITERALS

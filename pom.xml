@@ -6,14 +6,17 @@
 
     <groupId>cn.edu.gtiit</groupId>
     <artifactId>2048-lab</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <name>2048 lab: testing and debugging</name>
+    <version>2.0-SNAPSHOT</version>
+    <name>2048 lab 2: property-based testing and random test generation</name>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.10.0</junit.version>
         <junit.platform.version>1.10.0</junit.platform.version>
+        <junit4.version>4.13.2</junit4.version>
+        <junit-quickcheck.version>1.0</junit-quickcheck.version>
+        <randoop.version>4.3.4</randoop.version>
     </properties>
 
     <dependencies>
@@ -24,6 +27,47 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- JUnit 4, and the JUnit 5 engine that runs JUnit 4 tests. Both junit-quickcheck
+             properties and the tests Randoop generates are JUnit 4 tests. -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>${junit4.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- junit-quickcheck: property-based testing (QuickCheck for Java) -->
+        <dependency>
+            <groupId>com.pholser</groupId>
+            <artifactId>junit-quickcheck-core</artifactId>
+            <version>${junit-quickcheck.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.pholser</groupId>
+            <artifactId>junit-quickcheck-generators</artifactId>
+            <version>${junit-quickcheck.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Randoop is not published on Maven Central: scripts/get-tools.sh downloads it into
+             lib/. The main code needs it to compile, for the @CheckRep annotation on repOK().
+             The game itself runs without it. -->
+        <dependency>
+            <groupId>com.github.randoop</groupId>
+            <artifactId>randoop</artifactId>
+            <version>${randoop.version}</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/lib/randoop-all-${randoop.version}.jar</systemPath>
+        </dependency>
+
         <!-- Needed by PIT's JUnit 5 plugin to run the tests -->
         <dependency>
             <groupId>org.junit.platform</groupId>
@@ -42,11 +86,18 @@
 
     <build>
         <plugins>
-            <!-- Runs the tests (mvn test) -->
+            <!-- Runs the tests and the properties (mvn test) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+                <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                        <include>**/*Properties.java</include>
+                    </includes>
+                </configuration>
             </plugin>
 
             <!-- Runs the game (mvn compile exec:java) -->
@@ -59,7 +110,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Executable jar (mvn package; java -jar target/2048-lab-1.0-SNAPSHOT.jar) -->
+            <!-- Executable jar (mvn package; java -jar target/2048-lab-2.0-SNAPSHOT.jar) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -121,7 +172,7 @@
                         <param>cn.edu.gtiit.game2048.MainCLI</param>
                     </excludedClasses>
                     <targetTests>
-                        <!-- every test class in the package, including @Nested ones such as BoardTest$Moves -->
+                        <!-- every test and property class in the package, including @Nested ones -->
                         <param>cn.edu.gtiit.game2048.*</param>
                     </targetTests>
                     <threads>4</threads>
@@ -134,4 +185,36 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn test -Prandoop: also compiles and runs the tests that scripts/run-randoop.sh
+             generated in src/randoop/java (suites randoopTests.ErrorTest and
+             randoopTests.RegressionTest). -->
+        <profile>
+            <id>randoop</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <id>add-randoop-tests</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/randoop/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
